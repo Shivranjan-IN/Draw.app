@@ -1,135 +1,192 @@
-# Turborepo starter
+# 🎨 Draw.app
 
-This Turborepo starter is maintained by the Turborepo core team.
+A modern, real-time collaborative whiteboard and drawing application built with **Turborepo**, **Next.js**, **Express**, **WebSockets**, **Prisma**, and **PostgreSQL (Docker)**.
 
-## Using this example
+---
 
-Run the following command:
+## 🏗️ Architecture & Project Structure
 
-```sh
-npx create-turbo@latest
+The project is structured as a monorepo powered by Turborepo:
+
+```text
+Draw.app/
+├── apps/
+│   ├── draw-frontend/    # Next.js 15 client with interactive canvas, drawing tools & dashboard (Port 3000)
+│   ├── web/              # Next.js web application for chat and rooms
+│   ├── http-backend/     # Express REST API for authentication, room management & history (Port 3001)
+│   └── ws-backend/       # WebSocket server for instant shape syncing & room broadcasts (Port 8000)
+│
+├── packages/
+│   ├── db/               # Prisma schema, migrations, and shared client for PostgreSQL
+│   ├── common/           # Zod schemas (CreateUserSchema, SigninSchema, CreateRoomSchema) & types
+│   ├── backend-common/   # Shared backend utilities (JWT configuration)
+│   ├── ui/               # Shared React UI component library
+│   ├── typescript-config/# Shared tsconfig definitions across workspaces
+│   └── eslint-config/    # Shared linting rules
+│
+├── docker-compose.yml    # Docker Compose definition for PostgreSQL, HTTP backend & WS backend
+├── .dockerignore         # Docker build ignore rules
+├── .env.example          # Template for required environment variables
+└── turbo.json            # Turborepo task pipeline configuration
 ```
 
-## What's inside?
+---
 
-This Turborepo includes the following packages/apps:
+## 🚀 Quick Start Guide
 
-### Apps and Packages
+### 1. Prerequisites
+- **Node.js**: `v18+` (v20 or v22 recommended)
+- **npm**: `v10+`
+- **Docker Desktop**: running and accessible via CLI
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+### 2. Clone & Install Dependencies
+```powershell
+npm install
 ```
 
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
-
+### 3. Setup Environment Variables
+Create a `.env` file in the project root (see `.env.example`):
+```env
+DATABASE_URL="postgresql://postgres:mykey@localhost:5434/draw"
+JWT_SECRIT="123123"
+PORT=3001
+WS_PORT=8000
 ```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
-
-### Develop
-
-To develop all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
+Also copy `DATABASE_URL` to `packages/db/.env`:
+```env
+DATABASE_URL="postgresql://postgres:mykey@localhost:5434/draw"
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
-
+### 4. Start PostgreSQL with Docker
+Start the PostgreSQL container:
+```powershell
+docker compose up -d postgres
 ```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
+*(Runs PostgreSQL on host port `5434` with persistent volume `draw_data`)*
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+### 5. Apply Database Migrations & Generate Prisma Client
+```powershell
+# Apply database migrations
+npm run db:deploy
 
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
+# Generate Prisma client
+npm run db:generate
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
+### 6. Run the Development Servers
+From the root directory, launch all applications concurrently via Turborepo:
+```powershell
+npm run dev
 ```
 
-## Useful Links
+| Application | Technology | URL / Port |
+| :--- | :--- | :--- |
+| **Draw Frontend** | Next.js 15 | [http://localhost:3000](http://localhost:3000) |
+| **HTTP Backend** | Express + TS | [http://localhost:3001](http://localhost:3001) |
+| **WebSocket Backend** | `ws` + TS | `ws://localhost:8000` |
+| **Prisma Studio** | Prisma GUI | [http://localhost:5555](http://localhost:5555) (`npm run db:studio`) |
 
-Learn more about the power of Turborepo:
+---
 
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+## 🐳 Docker Deployment
+
+You can run the entire backend and database stack using Docker Compose:
+
+### Run Full Stack
+```powershell
+docker compose up --build -d
+```
+
+### Stop Containers
+```powershell
+docker compose down
+```
+
+### Build Individual Images Manually
+Run from the root of the repository:
+```powershell
+# Build HTTP Backend
+docker build -t http-backend -f apps/http-backend/Dockerfile .
+
+# Build WebSocket Backend
+docker build -t ws-backend -f apps/ws-backend/Dockerfile .
+```
+
+---
+
+## 🛠️ Database Management (Prisma)
+
+Convenient npm scripts are available from the project root:
+
+| Command | Description |
+| :--- | :--- |
+| `npm run db:generate` | Generates the Prisma Client into `packages/db/src/generated/prisma` |
+| `npm run db:deploy` | Applies all pending migrations to the database |
+| `npm run db:migrate` | Runs Prisma interactive migrations in development mode |
+| `npm run db:studio` | Launches visual Prisma Studio at `http://localhost:5555` |
+
+---
+
+## 📡 API Reference (HTTP Backend)
+
+Base URL: `http://localhost:3001`
+
+### Authentication
+- `POST /signup`: Register a new user (`{ username, password, name, photo? }`)
+- `POST /signin`: Authenticate and receive a JWT (`{ username, password }`)
+- `GET /me`: Get current authenticated user profile *(Requires `Authorization: Bearer <token>`)*
+
+### Rooms
+- `POST /room`: Create a new drawing room (`{ name }`) *(Authenticated)*
+- `GET /rooms`: List all rooms created by the current user *(Authenticated)*
+- `GET /room/:slug`: Get room information and `roomId` by slug *(Authenticated)*
+
+### Canvas / History
+- `GET /chat/:roomId`: Retrieve drawing shapes and message history for a specific room
+
+---
+
+## ⚡ WebSocket Server (Real-Time Canvas)
+
+URL: `ws://localhost:8000?token=<JWT_TOKEN>`
+
+### Supported Message Events
+
+#### 1. Join a Room
+```json
+{
+  "type": "join_room",
+  "roomId": 1
+}
+```
+
+#### 2. Broadcast Drawn Shape
+```json
+{
+  "type": "chat",
+  "roomId": 1,
+  "message": "{\"tool\":\"rect\",\"x\":100,\"y\":150,\"width\":200,\"height\":100,\"stroke\":\"#ffffff\"}"
+}
+```
+
+#### 3. Leave a Room
+```json
+{
+  "type": "leave_room",
+  "roomId": 1
+}
+```
+
+---
+
+## 🧪 Building for Production
+
+To build all apps and packages:
+```powershell
+npm run build
+```
+
+To type-check across all workspaces:
+```powershell
+npm run check-types
+```

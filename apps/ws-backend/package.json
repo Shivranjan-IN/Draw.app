@@ -5,22 +5,22 @@
   "main": "index.js",
   "scripts": {
     "build": "tsc -b",
-    "start": "node ./dist/index.js",
-    "dev": "npm run build && npm run start"
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@repo/backend-common": "*",
+    "@repo/db": "*",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/ws": "^8.18.1",
+    "dotenv": "^16.4.7",
     "jsonwebtoken": "^9.0.2",
+    "tsx": "^4.19.3",
     "typescript": "^5.9.2",
-    "ws": "^8.18.3",
-    "@repo/db":"*"
-  },
-  "devDependencies": {
-"@repo/backend-common":"*"
+    "ws": "^8.18.3"
   }
 }

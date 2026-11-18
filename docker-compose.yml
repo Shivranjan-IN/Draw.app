@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: draw-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: mykey
+      POSTGRES_DB: draw
+    ports:
+      - "5434:5432"
+    volumes:
+      - draw_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d draw"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  http-backend:
+    build:
+      context: .
+      dockerfile: apps/http-backend/Dockerfile
+    container_name: draw-http-backend
+    restart: always
+    ports:
+      - "3001:3001"
+    environment:
+      DATABASE_URL: "postgresql://postgres:mykey@postgres:5432/draw"
+      JWT_SECRIT: "123123"
+      PORT: "3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ws-backend:
+    build:
+      context: .
+      dockerfile: apps/ws-backend/Dockerfile
+    container_name: draw-ws-backend
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: "postgresql://postgres:mykey@postgres:5432/draw"
+      JWT_SECRIT: "123123"
+      PORT: "8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  draw_data:
